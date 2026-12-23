@@ -27,6 +27,8 @@ class MLTrader(Strategy):
     def position_sizing(self): 
         cash = self.get_cash() 
         last_price = self.get_last_price(self.symbol)
+        if last_price is None or last_price <= 0:
+            return cash, last_price, 0
         quantity = round(cash * self.cash_at_risk / last_price,0)
         return cash, last_price, quantity
 
@@ -46,6 +48,8 @@ class MLTrader(Strategy):
 
     def on_trading_iteration(self):
         cash, last_price, quantity = self.position_sizing() 
+        if not last_price or last_price <= 0 or quantity <= 0:
+            return
         probability, sentiment = self.get_sentiment()
 
         if cash > last_price: 
